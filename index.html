@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conferência de estoque Guna</title>
+<meta name="claude:search" content="Conferência de estoque de uma hamburgueria, separada em Cozinha, Atendimento e Bebidas. A pessoa coloca o nome para entrar, digita o contado ao lado do saldo do sistema, vê na hora o que falta ou sobra e envia o resultado pelo WhatsApp. Lista amarela e branca feita para celular. Também: contagem de estoque, inventário, checklist de insumos.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
+<style id="css">
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17140d);--ink:light-dark(#1b1710,#f6efe0);--mut:light-dark(#6a6252,#b3a992);--line:light-dark(#e8e2d4,#39332a);--top:light-dark(#ffc629,#5a4300);--topink:light-dark(#1b1710,#fff3cf);--field:light-dark(#fff8e2,#262015);--red:light-dark(#b8210f,#ff9384);--ok:light-dark(#1d6b36,#84d69c);--more:light-dark(#7a4d00,#ffc95c);--btn:light-dark(#1b1710,#ffc629);--btnink:light-dark(#fff,#1b1710)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:104px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 Archivo,system-ui,sans-serif}
+input,button,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:1px}
+.w{max-width:760px;margin:0 auto;padding-inline:16px}
+header{background:var(--top);color:var(--topink)}
+header .w{padding-top:16px}
+h1{font-weight:800;font-size:clamp(28px,7vw,38px);line-height:1.05;margin:0}
+.sys{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin:2px 0 6px;font-size:15px}
+.sys button{background:none;border:0;padding:0;min-height:44px;text-decoration:underline;font-weight:600;cursor:pointer}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.tabs a{display:grid;place-items:center;min-height:52px;border-radius:12px 12px 0 0;font-weight:800;font-size:clamp(15px,4.4vw,18px);color:inherit;text-decoration:none}
+.tabs a[aria-current]{background:var(--bg);color:var(--ink)}
+.stick{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.jump{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none}
+.jump a{flex:none;display:grid;place-items:center;min-height:46px;color:var(--ink);font-weight:600;font-size:15px;text-decoration:none}
+.cols,.it{display:grid;grid-template-columns:minmax(0,1fr) 76px 104px;gap:10px;align-items:center}
+.cols{font-size:13px;color:var(--mut);padding-bottom:6px}
+.cols span+span{text-align:right}.cols span:last-child{text-align:center}
+h2{font-weight:800;font-size:22px;margin:26px 0 4px}
+.it{padding:9px 0;border-bottom:1px solid var(--line)}
+.it b{font-weight:600;display:block;overflow-wrap:anywhere}
+.it small{font-size:13px;color:var(--mut);display:block}
+.it .s{text-align:right;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}
+.it .s small{font-weight:400}
+.it input,dialog input,dialog textarea,dialog select{width:100%;min-height:48px;border:1px solid var(--mut);border-radius:10px;background:var(--field);padding:8px 10px}
+.it input{text-align:center;font-weight:800;font-size:20px}
+.it output{text-align:center;font-weight:800;font-size:20px}
+.pk{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.pk label{font-size:13px;color:var(--mut)}
+.pk input{color:var(--ink)}.pk input::placeholder{color:var(--mut);font-weight:400;font-size:16px;opacity:.7}
+.it .d.falta{color:var(--red);font-weight:800}.it .d.sobra{color:var(--more);font-weight:800}.it .d.ok{color:var(--ok);font-weight:800}
+#porta{position:fixed;inset:0;z-index:5;overflow:auto;background:var(--top);color:var(--topink);display:grid;place-items:center;padding:24px 16px}
+#porta form{width:min(400px,100%);display:grid;gap:14px}
+#porta label{font-weight:600;font-size:18px}
+#porta input{width:100%;min-height:56px;margin-top:8px;border:2px solid var(--topink);border-radius:12px;background:var(--bg);color:var(--ink);padding:8px 14px;font-size:20px}
+#porta .b{min-height:56px;font-size:18px}#porta .l{color:inherit;border-color:currentColor}
+#porta p{margin:0;font-weight:600}
+.new{margin:22px 0 28px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.bar{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line)}
+.bar .w{display:flex;gap:10px;align-items:center;padding-block:10px}
+.bar p{margin:0;flex:1;font-size:15px}.bar p b{display:block;font-size:17px}
+.b{display:inline-grid;place-items:center;min-height:48px;padding:0 18px;border:0;border-radius:12px;background:var(--btn);color:var(--btnink);font-weight:800;text-decoration:none;cursor:pointer}
+.b.l{background:none;color:var(--ink);border:1px solid var(--mut);font-weight:600}
+.b[aria-disabled=true],.b:disabled{opacity:.4;pointer-events:none}
+dialog{width:min(620px,calc(100vw - 24px));max-height:88vh;border:0;border-radius:16px;background:var(--bg);color:var(--ink);padding:18px}
+dialog::backdrop{background:#0009}
+dialog h2{margin-top:0}
+dialog label{display:block;margin:10px 0;font-size:14px;color:var(--mut)}
+dialog label>*{color:var(--ink);font-size:16px;margin-top:4px}
+#lista{max-height:38vh;overflow:auto;border-block:1px solid var(--line)}
+#lista label{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:10px;align-items:center;margin:0;padding:5px 3px;font-size:15px;color:var(--ink)}
+#lista input{text-align:right;min-height:44px;margin:0}
+.act{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+#impMsg{margin:10px 0;font-weight:600}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="corpo">
+<div id="porta" role="dialog" aria-modal="true" aria-labelledby="pt"><form id="entrar">
+<h1 id="pt">Conferência de estoque</h1>
+<label>Seu nome e sobrenome<input id="nome" type="text" autocomplete="off" autocapitalize="words" maxlength="40"></label>
+<p id="nomeMsg" role="status"></p>
+<button class="b" type="submit">Começar</button>
+<button class="b l" id="cont" type="button" hidden=""></button>
+</form></div>
+<div id="tela" inert="">
+<header><div class="w">
+<h1>Conferência de estoque</h1>
+<div class="sys"><b id="quem"></b><button id="trocar" type="button">Trocar</button></div>
+<div class="sys"><span id="quando"></span><button id="abrir" type="button" hidden="">Atualizar saldo</button></div>
+<nav class="tabs" aria-label="Área"><a href="#cozinha">Cozinha</a><a href="#atendimento">Atendimento</a><a href="#bebidas">Bebidas</a></nav>
+</div></header>
+<div class="stick"><div class="w">
+<nav class="jump" id="jump" aria-label="Seções"></nav>
+<div class="cols"><span>Item</span><span>Sistema</span><span>Contado</span></div>
+</div></div>
+<main class="w">
+<div id="itens"></div>
+<div class="new"><button class="b l" id="limpar" type="button">Começar de novo</button><button class="b l" id="copiar" type="button">Copiar resultado</button><span id="msg" role="status"></span></div>
+</main>
+<div class="bar"><div class="w"><p id="prog" role="status"></p><a class="b" id="zap" target="_blank" rel="noopener">Enviar no WhatsApp</a></div></div>
+</div>
+<dialog id="dlg" aria-labelledby="dt">
+<h2 id="dt">Saldo do sistema</h2>
+<label>Relatório de estoque do ChefWeb<input id="arq" type="file" accept=".xlsx,.xls,.csv,.txt"></label>
+<label>Ou cole aqui<textarea id="cola" rows="3"></textarea></label>
+<label id="colL" hidden="">Coluna do saldo<select id="col"></select></label>
+<p id="impMsg" role="status"></p>
+<div id="lista"></div>
+<div class="act"><button class="b" id="pub" type="button">Publicar saldo</button><button class="b l" id="fechar" type="button">Cancelar</button></div>
+</dialog>
+</template>
+<script id="saldo" type="application/json">{"em":"","q":{}}</script>
+<script id="prog-app">
+{
+// Itens: código ChefWeb | nome | unidade | dica de embalagem. O saldo fica no script #saldo.
+const AREAS={
+cozinha:{nome:'Cozinha',sec:{
+'Carnes':`90040|Acém moído|kg|peso de cada pacote
+burger|Burger de carne pronto|un|container cheio 42
+90034|Hambúrguer JR|un
+90266|Fralda|kg
+90093|Frango|kg
+90005|Bacon|kg
+41569|Bacon em cubos|kg
+41566|Calabresa|kg
+41568|Presunto|kg`,
+'Frios':`90055|Cheddar|kg
+90056|Mussarela|kg
+41567|Mussarela argentina|kg
+90057|Brie|kg
+90058|Gorgonzola|kg
+41570|Requeijão|kg|bisnaga 1,5
+91105|Cream cheese|kg
+90046|Creme de leite|kg
+41563|Leite integral|L`,
+'Hortifruti':`90041|Batata|kg
+90001|Tomate|kg
+90000|Alface|un
+90004|Rúcula|maço
+90002|Cebola roxa|kg
+90050|Cebola branca|kg
+90006|Abacate|kg
+90007|Abacaxi|un
+90044|Laranja pera|kg
+90113|Limão|kg
+90043|Limão siciliano|un
+90049|Alho|kg
+90011|Cogumelos|kg
+90051|Pimenta dedo-de-moça|un
+91115|Pimenta jalapeño|un
+90053|Broto de alfafa|un
+90008|Broto|kg
+90009|Pepino japonês|kg
+900100|Pimentão amarelo|kg
+41573|Pimentão vermelho|kg
+90203|Beterraba|kg
+90118|Cenoura|kg
+90045|Tempero verde|maço
+41560|Manjericão|maço
+41561|Salsinha|maço
+91114|Milho verde|bandeja
+90265|Uva|un
+900011|Kiwi|kg`,
+'Pães':`90107|Pão branco|un
+90108|Pão integral|un
+41547|Brioche smash|un|caixa 54`,
+'Seco':`90042|Ovos|un|bandeja 30
+90064|Ovo em pó|kg
+90076|Óleo de soja 900 ml|un|caixa 20
+90105|Gordura vegetal|kg|balde 14,5
+90014|Ketchup|kg|caixa 12,396
+90015|Geleia de pimenta|kg
+90016|Salsa picante|kg
+90258|Maionese vegana|un
+90063|Molho sriracha|un
+90112|Mostarda dijon|un|balde 6
+90079|Mel 1 kg|un
+90080|Vinagre balsâmico|un
+90219|Vinagre branco|un
+90087|Shoyu 1 L|un
+90086|Azeite 250 ml|un
+90223|Azeite 5 L|un
+41557|Extrato de tomate|kg|lata 1,7
+90062|Pimenta moída|kg
+90216|Cominho|un
+90088|Sal|kg|fardo 10
+90060|Farinha de rosca|kg
+90212|Grão-de-bico|kg
+90037|Tapioca|kg
+90220|Tortilha de milho|un|caixa 960
+90228|Chocolate em pó|un`,
+'Embalagens':`90103|Papel Guna|un|caixa 1.000
+41595|Papel separador|un|pacote 1.000
+90139|Pote 30 ml com tampa|un|caixa 1.200
+90089|Filme PVC|un`,
+'Limpeza':`90104|Detergente|un|pacote 24
+90077|Água sanitária|un
+90078|Álcool 1 L|un|caixa 12
+90068|Desincrustante 5 L|un
+41565|Desinfetante|L
+41553|Limpador multiuso|un
+41564|Detergente em pó|kg|pacote 1,6
+41554|Bombril|un
+90090|Esponja|pacote
+90082|Luva nitrílica|un
+90069|Papel toalha|pacote
+90081|Pano multiuso|rolo
+90091|Papel higiênico|pacote
+90099|Saco de lixo 80|pacote
+90100|Saco de lixo 90|un|fardo 100
+90259|Saco alvejado|bandeja`}},
+atendimento:{nome:'Atendimento',sec:{
+'Balcão':`41540|Brownie|un
+41542|Alfajor|un|caixa 12
+41543|Alfajor 70%|un|caixa 12
+41528|Halls|un|caixa 21
+41541|Trident|un|caixa 21
+90119|Café|kg
+90092|Açúcar|fardo
+41555|Adoçante sachê|un|caixa 1.000`,
+'Mesa e caixa':`90061|Ketchup 380 g|un
+90065|Sachê ketchup|caixa
+90067|Sachê mostarda|un|caixa 144
+9126|Sachê sal|caixa
+90183|Guardanapo|un|caixa 2.000
+90191|Canudo de papel|un
+41596|Palito|un|pacote 100
+41556|Mexedor de café|un|pacote 500
+90249|Filtro de café|un
+41562|Filtro de papel|un
+41594|Bobina da maquininha|un|caixa 30`}},
+bebidas:{nome:'Bebidas',sec:{
+'Refrigerantes e águas':`41529|Coca-Cola|un|caixa 12
+41530|Coca-Cola Zero|un|caixa 6
+41535|Guaraná|un|caixa 12
+41536|Guaraná Zero|un|caixa 12
+41581|Sprite|un|caixa 6
+41580|Sprite Zero|un|caixa 6
+41532|Schweppes Citrus|un|caixa 6
+41533|Tônica|un|caixa 6
+41546|Ginger ale|un|caixa 6
+41526|Água sem gás|un|caixa 12
+41527|Água com gás|un|caixa 12`,
+'Sucos, chás e gelo':`90106|Suco de uva|L|garrafa 1,5
+41531|Chá Brazo|un
+41534|Kombucha|un
+90131|Gelo 3 kg|saco`,
+'Cervejas':`41538|Heineken|un|pacote 24
+41537|Corona|un|caixa 24
+41545|Stella Gold|un|caixa 24
+91526|Praya Lager|un|pacote 24
+91527|Praya Class|un|pacote 24
+91366|Unika lata 475 ml|un
+41539|Lay Back IPA|un|fardo 12
+91842|Guna Pilsen|un`,
+'Vinhos':`91530|Vinho branco|garrafa
+91533|Vinho tinto|garrafa
+91531|Espumante brut|garrafa
+90124|Vinho bag|L|bag 3`}}};
+const el=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+el('app').append(el('corpo').content.cloneNode(true));
+const S=JSON.parse(el('saldo').textContent);
+const ALL=[];
+for(const [a,A] of Object.entries(AREAS))for(const [s,t] of Object.entries(A.sec))for(const l of t.split('\n')){const [c,n,u,h]=l.split('|');ALL.push({a,s,c,n,u,h})}
+// O sistema só tem o acém moído (90040), que inclui os burgers prontos de 130 g:
+// o saldo é comparado com pacotes (kg) + burgers (un x 0,13).
+const ACEM='90040',BUR='burger',PESO=.13;
+const item=c=>ALL.find(i=>i.c===c),SIS=ALL.filter(i=>i.c!==BUR);
+const CODES=new Set(SIS.map(i=>i.c));
+const num=v=>{ // aceita 1.234,5 | 1234,5 | 12.5
+  if(typeof v==='number')return isFinite(v)?v:null;
+  let t=String(v??'').trim().replace(/\s|R\$/g,'');
+  if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');else if(/^-?[1-9]\d{0,2}(\.\d{3})+$/.test(t))t=t.replace(/\./g,'');
+  return /^-?(\d+\.?\d*|\.\d+)$/.test(t)?Number(t):null};
+const fmt=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:2});
+const sys=i=>typeof S.q[i.c]==='number'?S.q[i.c]:null;
+const KEY='guna-conferencia';
+let st={q:{},by:{},p:[],quem:'',t:0},area='cozinha';
+const save=()=>{st.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
+// só o que foi digitado conta como contado; "1." ou "-" ainda não é número
+const cont=i=>{const v=num(st.q[i.c]);return v!=null&&v>=0?v:null};
+const kgBur=()=>{const b=cont(item(BUR));return b==null?null:b*PESO};
+const tot=i=>{const c=cont(i);if(i.c!==ACEM)return c;const b=kgBur();return c==null||b==null?null:c+b};
+const dif=i=>{const c=tot(i),s=sys(i);return c==null||s==null?null:Math.round((c-s)*100)/100};
+
+// Acém: um peso por pacote (st.p); o total vai para st.q como os outros itens
+const pesos=()=>st.p.filter(x=>x&&x.trim());
+function soma(){
+  const L=pesos().map(num);
+  if(!L.length){delete st.q[ACEM];delete st.by[ACEM];return}
+  st.q[ACEM]=L.some(v=>v==null||v<0)?'inválido':String(Math.round(L.reduce((a,b)=>a+b,0)*1000)/1000).replace('.',',');
+}
+const campo=k=>`<label>Pacote ${k+1}<input id="p${k}" data-p="${k}" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" placeholder="kg" value="${esc(st.p[k]||'')}"></label>`;
+const campos=(de,ate)=>Array.from({length:ate-de},(_,x)=>campo(de+x)).join('');
+const nCampos=()=>Math.max(6,Math.ceil((st.p.length+1)/3)*3);
+const totalTxt=()=>{const c=cont(item(ACEM));return c==null?'–':fmt(c)};
+function status(i){
+  const c=cont(i),d=dif(i);
+  if(st.q[i.c]&&c==null)return ['falta','Número inválido'];
+  if(c==null)return ['',i.h||''];
+  if(i.c===BUR)return ['',fmt(kgBur())+' kg de carne'];
+  if(sys(i)==null)return ['','Sem saldo no sistema'];
+  if(d==null)return ['','Falta contar os burgers'];
+  const x=i.c===ACEM?' com os burgers':'';
+  return d===0?['ok','Confere'+x]:d<0?['falta','Falta '+fmt(-d)+' '+i.u+x]:['sobra','Sobra '+fmt(d)+' '+i.u+x];
+}
+const idSec=s=>'s-'+s.normalize('NFD').replace(/[^a-zA-Z]/g,'').toLowerCase();
+function draw(){
+  const A=AREAS[area];
+  document.querySelectorAll('.tabs a').forEach(a=>a.hash==='#'+area?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  el('jump').innerHTML=Object.keys(A.sec).map(s=>`<a href="#${idSec(s)}">${s}</a>`).join('');
+  el('itens').innerHTML=Object.keys(A.sec).map(s=>`<h2 id="${idSec(s)}">${s}</h2>`+ALL.filter(i=>i.a===area&&i.s===s).map(i=>{
+    const [k,t]=status(i),q=sys(i);
+    return `<div class="it"><label for="${i.c===ACEM?'p0':'q'+i.c}"><b>${i.n}</b><small class="d ${k}" id="d${i.c}">${esc(t)}</small></label><div class="s">${i.c===BUR?'<small>junto do acém</small>':(q==null?'–':fmt(q))+`<small>${i.u}</small>`}</div>${i.c===ACEM?`<output id="tot">${totalTxt()}</output><div class="pk" id="pk">${campos(0,nCampos())}</div>`:`<input id="q${i.c}" data-c="${i.c}" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" value="${esc(st.q[i.c]||'')}">`}</div>`}).join('')).join('');
+  foot();
+}
+function texto(){
+  const L=ALL.filter(i=>i.a===area),f=L.filter(i=>cont(i)!=null),n=new Date();
+  const quem=i=>st.by[i.c]||st.quem,varios=f.some(i=>quem(i)!==st.quem),por=i=>varios?` [${quem(i)}]`:'';
+  const N=pesos().length,qt=i=>`${fmt(cont(i))} ${i.u}`+(i.c===ACEM?` em ${N} pacote${N>1?'s':''} (${pesos().map(x=>fmt(num(x))).join(' + ')})`:'')+(i.c===ACEM&&tot(i)!=null?` + ${fmt(kgBur())} kg em burgers = ${fmt(tot(i))} kg`:'');
+  const lin=i=>`${i.n}: contado ${qt(i)}`+(sys(i)==null?'':`, sistema ${fmt(sys(i))}`+(dif(i)==null?' (burgers não contados)':` (${dif(i)>0?'+':''}${fmt(dif(i))})`))+por(i);
+  const B=f.filter(i=>i.c===BUR),R=f.filter(i=>i.c!==BUR),D=R.filter(i=>dif(i)),O=R.filter(i=>dif(i)===0&&i.c!==ACEM),A=R.filter(i=>i.c===ACEM&&dif(i)===0),X=R.filter(i=>dif(i)==null);
+  return [`*Estoque ${AREAS[area].nome}* ${n.toLocaleDateString('pt-BR')} ${n.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`+`\nLançado por: *${st.quem}*`,
+    A.length&&'\n'+A.map(i=>lin(i)+' - confere').join(''),
+    B.length&&'\n'+B.map(i=>`*${i.n}: ${fmt(cont(i))} un*${por(i)}`).join(''),
+    D.length&&'\n*Diferenças*\n'+D.map(lin).join('\n'),X.length&&'\n*Sem comparação*\n'+X.map(lin).join('\n'),
+    O.length&&`\n*Conferem:* ${O.map(i=>i.n+por(i)).join(', ')}`,f.length<L.length&&`\n${L.length-f.length} itens não contados`].filter(Boolean).join('\n');
+}
+function foot(){
+  const L=ALL.filter(i=>i.a===area),n=L.filter(i=>cont(i)!=null).length,d=L.filter(i=>dif(i)).length;
+  el('prog').innerHTML=`<b>${n} de ${L.length}</b>${d?d+(d>1?' diferenças':' diferença'):n?'contados':'Digite o que contou'}`;
+  const z=el('zap');z.setAttribute('aria-disabled',String(!n));el('copiar').disabled=!n;
+  if(n)z.href='https://wa.me/?text='+encodeURIComponent(texto());else z.removeAttribute('href');
+}
+el('itens').addEventListener('input',e=>{
+  const k=e.target.dataset.p,c=k!=null?ACEM:e.target.dataset.c,i=item(c);if(!i)return;
+  if(k!=null){
+    while(st.p.length<k)st.p.push('');st.p[k]=e.target.value;while(st.p.length&&!st.p.at(-1).trim())st.p.pop();
+    st.by[ACEM]=st.quem;soma();el('tot').textContent=totalTxt();
+    const tem=el('pk').children.length;if(+k===tem-1&&e.target.value.trim())el('pk').insertAdjacentHTML('beforeend',campos(tem,tem+3));
+  }else if(e.target.value.trim()){st.q[c]=e.target.value;st.by[c]=st.quem}else{delete st.q[c];delete st.by[c]}
+  for(const x of c===BUR||c===ACEM?[item(ACEM),item(BUR)]:[i]){const [k,t]=status(x),d=el('d'+x.c);d.className='d '+k;d.textContent=t}
+  save();foot();
+});
+el('itens').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const L=[...el('itens').querySelectorAll('input')];(L[L.indexOf(e.target)+1]||e.target).focus()});
+// Porta: ninguém confere sem dizer o nome; cada item guarda quem digitou
+let dentro=false;
+const velha=()=>{if(Date.now()-st.t>12*36e5){st.q={};st.by={};st.p=[]}}; // contagem de outro dia não volta
+function porta(){
+  dentro=false;velha();draw();el('porta').hidden=false;el('tela').inert=true;el('nome').value='';el('nomeMsg').textContent='';
+  const c=el('cont');c.hidden=!(st.quem&&Object.keys(st.q).length);c.textContent='Continuar como '+st.quem;
+}
+function entra(n){st.quem=n;dentro=true;save();el('quem').textContent=n;el('porta').hidden=true;el('tela').inert=false;foot()}
+el('entrar').addEventListener('submit',e=>{
+  e.preventDefault();const n=el('nome').value.trim().replace(/[*_~\[\]]/g,'').replace(/\s+/g,' ');
+  if((n.match(/\p{L}/gu)||[]).length<2){el('nomeMsg').textContent='Escreva seu nome para começar.';el('nome').focus();return}
+  scrollTo(0,0);entra(n);
+});
+el('cont').addEventListener('click',()=>entra(st.quem));
+el('trocar').addEventListener('click',()=>{porta();el('nome').focus()});
+// aparelho parado por 2 h: pede o nome de novo
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dentro&&!el('dlg').open&&Date.now()-st.t>2*36e5)porta()});
+el('zap').addEventListener('pointerdown',foot); // hora do envio
+el('copiar').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(texto());el('msg').textContent='Copiado.'}catch{el('msg').textContent='Não deu para copiar. Use o WhatsApp.'}});
+let arm=0;
+el('limpar').addEventListener('click',e=>{
+  const b=e.currentTarget;
+  if(!arm){b.textContent='Apagar '+AREAS[area].nome+'?';arm=setTimeout(()=>{arm=0;b.textContent='Começar de novo'},4000);return}
+  clearTimeout(arm);arm=0;b.textContent='Começar de novo';ALL.forEach(i=>{if(i.a===area){delete st.q[i.c];delete st.by[i.c]}});if(area==='cozinha')st.p=[];save();draw();
+});
+el('jump').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();el(a.hash.slice(1)).scrollIntoView()});
+const rota=()=>{const h=location.hash.slice(1);if(AREAS[h]&&h!==area){area=h;draw();scrollTo(0,0)}};
+addEventListener('hashchange',rota);
+
+el('quando').textContent=S.em?'Saldo do sistema de '+S.em:'Saldo do sistema ainda não carregado';
+
+// ---- Só dono/editor: carregar o saldo e publicar a página com ele ----
+let rows=[],art=null;
+const novo={};
+const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const codigo=v=>{const t=String(v??'').trim().replace(/^0+/,'').replace(/\.0+$/,'');return CODES.has(t)?t:null};
+function lista(){el('lista').innerHTML=SIS.map(i=>`<label>${i.n} (${i.u})<input id="n${i.c}" data-c="${i.c}" inputmode="decimal" autocomplete="off" value="${novo[i.c]==null?'':esc(fmtE(novo[i.c]))}"></label>`).join('')}
+const fmtE=v=>String(v).replace('.',',');
+function linhas(t){
+  const L=t.split(/\r?\n/).filter(l=>l.trim()),sep=L.some(l=>l.includes('\t'))?'\t':L.filter(l=>l.includes(';')).length>L.length/2?';':null;
+  if(sep)return L.map(l=>l.split(sep).map(c=>c.replace(/^\s*"|"\s*$/g,'').trim()));
+  return L.map(l=>{ // texto copiado de PDF: código, nome, números
+    const p=l.trim().split(/\s+/),r=[p.shift()],w=[];const ns=[];for(const x of p)(num(x)!=null?ns:w).push(x);return [...r,w.join(' '),...ns]});
+}
+function usar(R){
+  rows=R;let cc=-1,best=0;const W=Math.max(0,...R.map(r=>r.length));
+  for(let c=0;c<W;c++){const k=R.filter(r=>codigo(r[c])).length;if(k>best){best=k;cc=c}}
+  if(!best){el('colL').hidden=true;el('impMsg').textContent='Nenhum código do ChefWeb encontrado. O relatório precisa ter a coluna de código.';return}
+  const hit=R.filter(r=>codigo(r[cc])),hi=R.indexOf(hit[0]);
+  const head=c=>{for(let i=hi-1;i>=0&&i>hi-6;i--)if(String(R[i][c]??'').trim())return String(R[i][c]).trim();return ''};
+  const cs=[];for(let c=0;c<W;c++)if(c!==cc&&hit.some(r=>num(r[c])!=null))cs.push(c);
+  if(!cs.length){el('colL').hidden=true;el('impMsg').textContent='Achei os códigos, mas nenhuma coluna com números.';return}
+  const peso=c=>{const h=norm(head(c));return /custo|valor|preco|r\$|total|minim|maxim/.test(h)?-1:/saldo (atual|final)|estoque atual/.test(h)?3:/saldo|estoque/.test(h)?2:/quant|qtd/.test(h)?1:0};
+  const g=cs.reduce((a,b)=>peso(b)>peso(a)?b:a);
+  el('col').innerHTML=cs.map(c=>`<option value="${c}"${c===g?' selected':''}>${esc(head(c)||'Coluna '+(c+1))} (ex.: ${esc(hit.map(r=>r[c]).find(v=>num(v)!=null))})</option>`).join('');
+  el('col').dataset.cc=cc;el('colL').hidden=false;aplicar();
+}
+function aplicar(){
+  const cc=+el('col').dataset.cc,c=+el('col').value;for(const k in novo)delete novo[k];
+  for(const r of rows){const k=codigo(r[cc]),v=num(r[c]);if(k&&v!=null)novo[k]=v}
+  const n=Object.keys(novo).length;el('impMsg').textContent=`${n} de ${SIS.length} itens com saldo. Confira antes de publicar.`;lista();
+}
+el('col').addEventListener('change',aplicar);
+el('cola').addEventListener('input',e=>{if(e.target.value.trim())usar(linhas(e.target.value))});
+el('arq').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;el('impMsg').textContent='Lendo…';
+  try{
+    if(/\.xlsx?$/i.test(f.name)){
+      if(!self.XLSX)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=no;document.head.append(s)});
+      const wb=XLSX.read(await f.arrayBuffer());usar(wb.SheetNames.flatMap(n=>XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:''})));
+    }else{const b=await f.arrayBuffer();let t=new TextDecoder().decode(b);if(t.includes('\ufffd'))t=new TextDecoder('windows-1252').decode(b);usar(linhas(t))}
+  }catch{el('impMsg').textContent='Não consegui ler o arquivo. Copie a tabela e cole aqui.'}
+});
+el('lista').addEventListener('input',e=>{const c=e.target.dataset.c,v=num(e.target.value);if(v==null)delete novo[c];else novo[c]=v});
+el('abrir').addEventListener('click',()=>{for(const k in novo)delete novo[k];Object.assign(novo,S.q);rows=[];el('colL').hidden=true;el('cola').value='';el('arq').value='';el('impMsg').textContent='';lista();el('dlg').showModal()});
+el('fechar').addEventListener('click',()=>el('dlg').close());
+function pagina(s){ // página completa, com o saldo novo embutido
+  const E='</'+'script>',meta=document.querySelector('meta[name="claude:search"]').content;
+  return '<!DOCTYPE html>\n<html lang="pt-BR">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Conferência de estoque Guna</title>\n<meta name="claude:search" content="'+esc(meta)+'">\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">\n<style id="css">'+el('css').textContent+'</style>\n</head>\n<body>\n<div id="app"></div>\n<template id="corpo">'+el('corpo').innerHTML+'</template>\n<script id="saldo" type="application/json">'+JSON.stringify(s).replace(/</g,'\\u003c')+E+'\n<script id="prog-app">'+el('prog-app').textContent+E+'\n</body>\n</html>\n';
+}
+el('pub').addEventListener('click',async()=>{
+  if(!Object.keys(novo).length){el('impMsg').textContent='Nenhum saldo preenchido.';return}
+  const n=new Date(),b=el('pub');b.disabled=true;el('impMsg').textContent='Publicando…';
+  try{await art.publish(pagina({em:n.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' às '+n.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),q:{...novo}}));el('impMsg').textContent='Publicado.'}
+  catch(e){el('impMsg').textContent=/not_writer|not_granted/.test(e?.code)?'Este acesso não pode publicar.':'Não publicou. Tente de novo.'}
+  b.disabled=false;
+});
+(async()=>{try{const u=await window.claude?.use?.('user');if(!u||!(await u.canEdit()))return;art=await window.claude.use('artifact');if(art)el('abrir').hidden=false}catch{}})();
+
+function start(d){
+  try{const s=JSON.parse(localStorage.getItem(KEY));if(s?.q)st=s}catch{}
+  if(d?.st&&d.st.t>=(st.t||0))st=d.st;
+  st={q:{...st.q},by:{...st.by},p:Array.isArray(st.p)?[...st.p]:st.q[ACEM]?[st.q[ACEM]]:[],quem:st.quem||'',t:st.t||0};
+  const h=location.hash.slice(1);if(AREAS[h])area=h;else if(AREAS[d?.area])area=d.area;
+  const volta=d?.dentro&&st.quem&&Date.now()-st.t<2*36e5; // a página recarregou no meio da contagem
+  porta();if(volta)entra(st.quem);
+  window.claude?.hot?.snapshot?.(()=>({st,area,dentro}));
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
