@@ -261,7 +261,7 @@ const ALL=[];
 for(const [a,A] of Object.entries(AREAS))for(const [s,t] of Object.entries(A.sec))for(const l of t.split('\n')){const [c,n,u,h]=l.split('|');ALL.push({a,s,c,n,u,h})}
 // O sistema só tem o acém moído (90040), que inclui os burgers prontos de 130 g:
 // o saldo é comparado com pacotes (kg) + burgers (un x 0,13).
-const ACEM='90040',BUR='burger',PESO=.13;
+const ACEM='90040',BUR='burger',PESO=.13,VARIA=.003; // cada burger: 130 g, 3 g a mais ou a menos
 const item=c=>ALL.find(i=>i.c===c),SIS=ALL.filter(i=>i.c!==BUR);
 const CODES=new Set(SIS.map(i=>i.c));
 const num=v=>{ // aceita 1.234,5 | 1234,5 | 12.5
@@ -278,7 +278,9 @@ const save=()=>{st.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(st))
 const cont=i=>{const v=num(st.q[i.c]);return v!=null&&v>=0?v:null};
 const kgBur=()=>{const b=cont(item(BUR));return b==null?null:b*PESO};
 const tot=i=>{const c=cont(i);if(i.c!==ACEM)return c;const b=kgBur();return c==null||b==null?null:c+b};
-const dif=i=>{const c=tot(i),s=sys(i);return c==null||s==null?null:Math.round((c-s)*100)/100};
+const bruta=i=>{const c=tot(i),s=sys(i);return c==null||s==null?null:Math.round((c-s)*100)/100};
+const margem=i=>i.c===ACEM?Math.round((cont(item(BUR))||0)*VARIA*100)/100:0;
+const dif=i=>{const d=bruta(i);return d!=null&&Math.abs(d)<=margem(i)?0:d};
 
 // Acém: um peso por pacote (st.p); o total vai para st.q como os outros itens
 const pesos=()=>st.p.filter(x=>x&&x.trim());
@@ -315,10 +317,10 @@ function texto(){
   const L=ALL.filter(i=>i.a===area),f=L.filter(i=>cont(i)!=null),n=new Date();
   const quem=i=>st.by[i.c]||st.quem,varios=f.some(i=>quem(i)!==st.quem),por=i=>varios?` [${quem(i)}]`:'';
   const N=pesos().length,qt=i=>`${fmt(cont(i))} ${i.u}`+(i.c===ACEM?` em ${N} pacote${N>1?'s':''} (${pesos().map(x=>fmt(num(x))).join(' + ')})`:'')+(i.c===ACEM&&tot(i)!=null?` + ${fmt(kgBur())} kg em burgers = ${fmt(tot(i))} kg`:'');
-  const lin=i=>`${i.n}: contado ${qt(i)}`+(sys(i)==null?'':`, sistema ${fmt(sys(i))}`+(dif(i)==null?' (burgers não contados)':` (${dif(i)>0?'+':''}${fmt(dif(i))})`))+por(i);
+  const lin=i=>`${i.n}: contado ${qt(i)}`+(sys(i)==null?'':`, sistema ${fmt(sys(i))}`+(dif(i)==null?' (burgers não contados)':` (${bruta(i)>0?'+':''}${fmt(bruta(i))})`))+por(i);
   const B=f.filter(i=>i.c===BUR),R=f.filter(i=>i.c!==BUR),D=R.filter(i=>dif(i)),O=R.filter(i=>dif(i)===0&&i.c!==ACEM),A=R.filter(i=>i.c===ACEM&&dif(i)===0),X=R.filter(i=>dif(i)==null);
   return [`*Estoque ${AREAS[area].nome}* ${n.toLocaleDateString('pt-BR')} ${n.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`+`\nLançado por: *${st.quem}*`,
-    A.length&&'\n'+A.map(i=>lin(i)+' - confere').join(''),
+    A.length&&'\n'+A.map(i=>lin(i)+' - confere'+(bruta(i)?` (margem dos burgers: ${fmt(margem(i))} kg)`:'')).join(''),
     B.length&&'\n'+B.map(i=>`*${i.n}: ${fmt(cont(i))} un*${por(i)}`).join(''),
     D.length&&'\n*Diferenças*\n'+D.map(lin).join('\n'),X.length&&'\n*Sem comparação*\n'+X.map(lin).join('\n'),
     O.length&&`\n*Conferem:* ${O.map(i=>i.n+por(i)).join(', ')}`,f.length<L.length&&`\n${L.length-f.length} itens não contados`].filter(Boolean).join('\n');
